@@ -87,6 +87,17 @@ Im Szeneneditor ergänzt die Tydom-Integration:
 - **Befehl an einen Tydom-Rollladen senden** — Felder: der Rollladen, der Befehl
   (öffnen, stoppen, schließen, genaue Position) und die Position (0-100) für
   eine genaue Position. Ausgabe: `order`.
+- **Befehl an mehrere Tydom-Rollläden senden** — Felder: die Rollläden (alle,
+  wenn leer) und der Befehl (öffnen, stoppen, schließen). Ausgabe: `shutters`,
+  die Anzahl angesteuerter Rollläden.
+- **Tydom-Licht steuern** — Felder: das Licht, der Befehl (einschalten,
+  ausschalten, Helligkeit) und die Helligkeit (0-100 %) für den Befehl
+  Helligkeit. Ausgabe: `order`.
+- **Sollwert eines Tydom-Thermostats setzen** — Felder: das Thermostat und die
+  Solltemperatur, auf 0,5 °C gerundet und innerhalb der Grenzen des Thermostats.
+  Ausgabe: `temperature`, der gesendete Sollwert.
+- **Tydom-Tor oder -Tür betätigen** — Feld: das Tor oder die Tür. Sendet einen
+  Impuls: Es öffnet, stoppt oder schließt je nach aktueller Bewegung.
 
 **Dashboard**: Die drei Widgets sind im nächsten Abschnitt beschrieben.
 

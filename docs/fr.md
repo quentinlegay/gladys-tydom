@@ -86,6 +86,18 @@ Dans l'éditeur de scènes, l'intégration Tydom ajoute :
 - **Envoyer un ordre à un volet Tydom** — champs : le volet, l'ordre (ouvrir,
   stop, fermer, position précise) et la position (0-100) pour une position
   précise. Sortie : `order`.
+- **Envoyer un ordre à plusieurs volets Tydom** — champs : les volets (tous si
+  vide) et l'ordre (ouvrir, stop, fermer). Sortie : `shutters`, le nombre de
+  volets commandés.
+- **Piloter une lumière Tydom** — champs : la lumière, l'ordre (allumer,
+  éteindre, luminosité) et la luminosité (0-100 %) pour l'ordre luminosité.
+  Sortie : `order`.
+- **Régler la consigne d'un thermostat Tydom** — champs : le thermostat et la
+  température de consigne, arrondie à 0,5 °C et gardée dans les limites du
+  thermostat. Sortie : `temperature`, la consigne envoyée.
+- **Actionner un portail ou une porte Tydom** — champ : le portail ou la porte.
+  Envoie une impulsion : il s'ouvre, s'arrête ou se ferme selon son mouvement en
+  cours.
 
 **Tableau de bord** : les trois widgets sont décrits dans la section suivante.
 

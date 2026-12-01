@@ -514,6 +514,271 @@
           }
         }
       ]
+    },
+    {
+      "key": "shutters_order",
+      "label": {
+        "en": "Send an order to several Tydom shutters",
+        "fr": "Envoyer un ordre à plusieurs volets Tydom",
+        "de": "Befehl an mehrere Tydom-Rollläden senden",
+        "es": "Enviar una orden a varias persianas Tydom"
+      },
+      "description": {
+        "en": "Opens, stops or closes the chosen shutters at once (every shutter if none is chosen).",
+        "fr": "Ouvre, arrête ou ferme d'un coup les volets choisis (tous les volets si aucun n'est choisi).",
+        "de": "Öffnet, stoppt oder schließt die gewählten Rollläden auf einmal (alle, wenn keiner gewählt ist).",
+        "es": "Abre, para o cierra a la vez las persianas elegidas (todas si no se elige ninguna)."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "shutters",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Shutters (all if empty)",
+            "fr": "Volets (tous si vide)",
+            "de": "Rollläden (alle wenn leer)",
+            "es": "Persianas (todas si vacío)"
+          },
+          "required": false
+        },
+        {
+          "key": "order",
+          "type": "select",
+          "label": {
+            "en": "Order",
+            "fr": "Ordre",
+            "de": "Befehl",
+            "es": "Orden"
+          },
+          "options": [
+            {
+              "value": "open",
+              "label": {
+                "en": "Open",
+                "fr": "Ouvrir",
+                "de": "Öffnen",
+                "es": "Abrir"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Stop",
+                "de": "Stopp",
+                "es": "Parar"
+              }
+            },
+            {
+              "value": "close",
+              "label": {
+                "en": "Close",
+                "fr": "Fermer",
+                "de": "Schließen",
+                "es": "Cerrar"
+              }
+            }
+          ],
+          "required": true,
+          "default": "close"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "shutters",
+          "type": "number",
+          "label": {
+            "en": "Shutters ordered",
+            "fr": "Volets commandés",
+            "de": "Angesteuerte Rollläden",
+            "es": "Persianas accionadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "light_order",
+      "label": {
+        "en": "Control a Tydom light",
+        "fr": "Piloter une lumière Tydom",
+        "de": "Tydom-Licht steuern",
+        "es": "Controlar una luz Tydom"
+      },
+      "description": {
+        "en": "Turns a light on or off, or sets its brightness.",
+        "fr": "Allume ou éteint une lumière, ou règle sa luminosité.",
+        "de": "Schaltet ein Licht ein oder aus oder stellt seine Helligkeit ein.",
+        "es": "Enciende o apaga una luz, o ajusta su brillo."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "light",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Light",
+            "fr": "Lumière",
+            "de": "Licht",
+            "es": "Luz"
+          },
+          "required": true
+        },
+        {
+          "key": "order",
+          "type": "select",
+          "label": {
+            "en": "Order",
+            "fr": "Ordre",
+            "de": "Befehl",
+            "es": "Orden"
+          },
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "Turn on",
+                "fr": "Allumer",
+                "de": "Einschalten",
+                "es": "Encender"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Turn off",
+                "fr": "Éteindre",
+                "de": "Ausschalten",
+                "es": "Apagar"
+              }
+            },
+            {
+              "value": "brightness",
+              "label": {
+                "en": "Brightness",
+                "fr": "Luminosité",
+                "de": "Helligkeit",
+                "es": "Brillo"
+              }
+            }
+          ],
+          "required": true,
+          "default": "on"
+        },
+        {
+          "key": "brightness",
+          "type": "number",
+          "label": {
+            "en": "Brightness (0-100 %), for \"Brightness\"",
+            "fr": "Luminosité (0-100 %), pour « Luminosité »",
+            "de": "Helligkeit (0-100 %), für \"Helligkeit\"",
+            "es": "Brillo (0-100 %), para \"Brillo\""
+          },
+          "required": false,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "outputs": [
+        {
+          "key": "order",
+          "type": "string",
+          "label": {
+            "en": "Order sent",
+            "fr": "Ordre envoyé",
+            "de": "Gesendeter Befehl",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_setpoint",
+      "label": {
+        "en": "Set a Tydom thermostat setpoint",
+        "fr": "Régler la consigne d'un thermostat Tydom",
+        "de": "Sollwert eines Tydom-Thermostats setzen",
+        "es": "Ajustar la consigna de un termostato Tydom"
+      },
+      "description": {
+        "en": "Sets the target temperature of a thermostat (rounded to 0.5 °C, kept within its limits).",
+        "fr": "Règle la température de consigne d'un thermostat (arrondie à 0,5 °C, dans ses limites).",
+        "de": "Stellt die Solltemperatur eines Thermostats ein (auf 0,5 °C gerundet, innerhalb seiner Grenzen).",
+        "es": "Ajusta la temperatura de consigna de un termostato (redondeada a 0,5 °C, dentro de sus límites)."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "thermostat",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Thermostat",
+            "fr": "Thermostat",
+            "de": "Thermostat",
+            "es": "Termostato"
+          },
+          "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Target temperature (°C)",
+            "fr": "Température de consigne (°C)",
+            "de": "Solltemperatur (°C)",
+            "es": "Temperatura de consigna (°C)"
+          },
+          "required": true,
+          "default": 19,
+          "min": 5,
+          "max": 35
+        }
+      ],
+      "outputs": [
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Setpoint sent (°C)",
+            "fr": "Consigne envoyée (°C)",
+            "de": "Gesendeter Sollwert (°C)",
+            "es": "Consigna enviada (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gate_pulse",
+      "label": {
+        "en": "Activate a Tydom gate or door",
+        "fr": "Actionner un portail ou une porte Tydom",
+        "de": "Tydom-Tor oder -Tür betätigen",
+        "es": "Accionar un portón o puerta Tydom"
+      },
+      "description": {
+        "en": "Sends one impulse to a gate or garage door: it opens, stops or closes depending on its current movement.",
+        "fr": "Envoie une impulsion à un portail ou une porte de garage : il s'ouvre, s'arrête ou se ferme selon son mouvement en cours.",
+        "de": "Sendet einen Impuls an ein Tor oder Garagentor: Es öffnet, stoppt oder schließt je nach aktueller Bewegung.",
+        "es": "Envía un impulso a un portón o puerta de garaje: se abre, se para o se cierra según su movimiento actual."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Gate or door",
+            "fr": "Portail ou porte",
+            "de": "Tor oder Tür",
+            "es": "Portón o puerta"
+          },
+          "required": true
+        }
+      ]
     }
   ],
   "widgets": [

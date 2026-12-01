@@ -81,6 +81,17 @@ In the scene editor, the Tydom integration adds:
 - **Send an order to a Tydom shutter** — fields: the shutter, the order (open,
   stop, close, exact position) and the position (0-100) for an exact position.
   Output: `order`.
+- **Send an order to several Tydom shutters** — fields: the shutters (all if
+  empty) and the order (open, stop, close). Output: `shutters`, the number of
+  shutters ordered.
+- **Control a Tydom light** — fields: the light, the order (on, off,
+  brightness) and the brightness (0-100 %) for the brightness order. Output:
+  `order`.
+- **Set a Tydom thermostat setpoint** — fields: the thermostat and the target
+  temperature, rounded to 0.5 °C and kept within the thermostat limits. Output:
+  `temperature`, the setpoint sent.
+- **Activate a Tydom gate or door** — field: the gate or door. Sends one
+  impulse: it opens, stops or closes depending on its current movement.
 
 **Dashboard**: the three widgets are described in the next section.
 
