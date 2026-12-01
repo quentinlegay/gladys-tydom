@@ -1,0 +1,58 @@
+# -----------------------------------------------------------------------------
+# Store check: the store indexer's full admission checks, image included, on
+# the manifest of the default branch.
+#
+# The CI (ci.yml) runs the validator with `--skip-image-check`, because a
+# release pull request references an image tag that is not pushed yet. This
+# workflow closes that gap: it validates what the hourly indexer actually
+# sees, so a rejection is caught here instead of silently dropping the
+# integration from the catalog (and stopping update detection for users).
+#
+# Things that can break admission without any change to this repository:
+#   - the ghcr.io package made private, or the image tag deleted;
+#   - the store tightening its rules (schema, docs, cover, categories).
+#
+# Triggers:
+#   - every day (scheduled) -> catches the external changes above;
+#   - a push to `main` touching what the indexer reads -> catches a manifest,
+#     doc or cover change that reached the branch;
+#   - a manual run (workflow_dispatch).
+# -----------------------------------------------------------------------------
+name: Store check
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'gladys-assistant-integration.json'
+      - 'docs/**'
+      - 'cover.png'
+      - '.github/workflows/store-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-check
+  cancel-in-progress: true
+
+jobs:
+  store-check:
+    runs-on: ubuntu-latest
+    name: Store admission (images included)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Same checks as the hourly store indexer, image existence included.
+      - name: Validate against the store rules (images included)
+        run: npx --yes github:GladysAssistant/integration-store
