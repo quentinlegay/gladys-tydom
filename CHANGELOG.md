@@ -7,6 +7,10 @@ workflow turns the `Unreleased` section into the new version when it bumps it.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-01
+
+Maintenance release, no functional change.
+
 ## [2.3.0] - 2026-12-01
 
 ### Added
@@ -146,7 +150,8 @@ First public release.
 
 Same code as 2.0.0, before the project was renamed to `gladys-tydom`.
 
-[Unreleased]: https://github.com/quentinlegay/gladys-tydom/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/quentinlegay/gladys-tydom/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/quentinlegay/gladys-tydom/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/quentinlegay/gladys-tydom/compare/v2.2.2...v2.3.0
 [2.2.2]: https://github.com/quentinlegay/gladys-tydom/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/quentinlegay/gladys-tydom/compare/v2.2.0...v2.2.1
