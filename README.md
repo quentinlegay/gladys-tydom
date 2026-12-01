@@ -133,7 +133,9 @@ npx github:GladysAssistant/integration-store .   # store admission rules
 
 The CI runs the store validator on every push and pull request
 (`npx github:GladysAssistant/integration-store --skip-image-check`); run it
-locally before publishing.
+locally before publishing. The **Store check** workflow runs it with the
+image check, as the store indexer does, every day and on each push to `main`
+touching the manifest, the docs or the cover.
 
 To upgrade tydom2mqtt, bump the tag of the `tydom2mqtt` sub-container in the
 manifest.
