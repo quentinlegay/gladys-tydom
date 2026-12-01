@@ -6,9 +6,6 @@
 //   - battery_low         a device battery went low;
 //   - connection_lost     the MQTT broker of tydom2mqtt became unreachable;
 //   - connection_restored it is reachable again;
-//   - gateway_unresponsive tydom2mqtt lost the Tydom gateway (the watchdog
-//                         restarts it);
-//   - gateway_restored    tydom2mqtt publishes again after that;
 //   - new_device          tydom2mqtt announced a device not added in Gladys.
 //
 // Actions (`onSceneAction`):
@@ -33,8 +30,6 @@ export const SCENE_TRIGGERS = {
   BATTERY_LOW: 'battery_low',
   CONNECTION_LOST: 'connection_lost',
   CONNECTION_RESTORED: 'connection_restored',
-  GATEWAY_UNRESPONSIVE: 'gateway_unresponsive',
-  GATEWAY_RESTORED: 'gateway_restored',
   NEW_DEVICE: 'new_device',
 };
 
@@ -69,7 +64,6 @@ function lastValue(bridge, feature) {
  * @param {object} gladys  SDK instance
  * @param {import('./tydom/bridge.js').TydomBridge} bridge
  * @param {object} [options]
- * @param {import('node:events').EventEmitter} [options.watchdog]  emits 'restart'
  * @param {number} [options.baselineMs]  see NEW_DEVICE_BASELINE_MS
  * @param {() => number} [options.now]
  * @returns {{ stop: () => void }}
@@ -77,7 +71,7 @@ function lastValue(bridge, feature) {
 export function registerScenes(
   gladys,
   bridge,
-  { watchdog, baselineMs = NEW_DEVICE_BASELINE_MS, now = Date.now } = {},
+  { baselineMs = NEW_DEVICE_BASELINE_MS, now = Date.now } = {},
 ) {
   /** @type {Map<string, boolean>} last "battery is low" verdict per feature */
   const lowBattery = new Map();
@@ -145,23 +139,6 @@ export function registerScenes(
   };
   bridge.on('connected', connectedListener);
   bridge.on('disconnected', disconnectedListener);
-
-  // --- gateway_unresponsive / gateway_restored --------------------------------
-  // The watchdog restarts tydom2mqtt at most every few minutes while it stays
-  // silent: fire once per outage, and "restored" at its next live message.
-  let gatewayDown = false;
-  const restartListener = (reason) => {
-    if (gatewayDown) return;
-    gatewayDown = true;
-    fire(SCENE_TRIGGERS.GATEWAY_UNRESPONSIVE, { reason: String(reason ?? '') });
-  };
-  const activityListener = () => {
-    if (!gatewayDown) return;
-    gatewayDown = false;
-    fire(SCENE_TRIGGERS.GATEWAY_RESTORED, {});
-  };
-  watchdog?.on('restart', restartListener);
-  bridge.on('activity', activityListener);
 
   // --- new_device -------------------------------------------------------------
   /** external ids of the devices already announced by tydom2mqtt */
@@ -291,9 +268,7 @@ export function registerScenes(
       bridge.off('connected', connectedListener);
       bridge.off('disconnected', disconnectedListener);
       bridge.off('connected', baselineListener);
-      bridge.off('activity', activityListener);
       bridge.off('devices', devicesListener);
-      watchdog?.off('restart', restartListener);
     },
   };
 }

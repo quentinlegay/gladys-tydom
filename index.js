@@ -83,7 +83,7 @@ gladys.onAction('resync', async () => {
 const widgets = registerWidgets(gladys, bridge);
 
 // --- Scene triggers and actions (manifest `scene_triggers`, `scene_actions`) -
-const scenes = registerScenes(gladys, bridge, { watchdog });
+const scenes = registerScenes(gladys, bridge);
 
 // --- Transport badge: local network or Delta Dore cloud ----------------------
 // GLADYS_PREFER_LOCAL picks the local address when one is configured (see

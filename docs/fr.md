@@ -78,11 +78,6 @@ Dans l'éditeur de scènes, l'intégration Tydom ajoute :
 - **Connexion Tydom perdue** — le broker MQTT de tydom2mqtt est injoignable.
   Variable : `reason`. Émis une fois par coupure.
 - **Connexion Tydom rétablie** — le broker est de nouveau joignable.
-- **Box Tydom ne répond plus** — tydom2mqtt a perdu la box Tydom (plus aucune
-  donnée) ; l'intégration le redémarre. Variable : `reason`. Émis une fois par
-  coupure, seulement quand Gladys gère tydom2mqtt.
-- **Box Tydom de nouveau joignable** — tydom2mqtt publie de nouveau les données
-  Tydom.
 - **Nouvel appareil Tydom trouvé** — tydom2mqtt a annoncé un appareil pas encore
   ajouté dans Gladys (par exemple après l'avoir appairé dans l'application
   Tydom). Variables : `device_name`, `tydom_id`. Les appareils déjà connus au

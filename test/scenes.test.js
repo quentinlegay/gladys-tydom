@@ -37,7 +37,7 @@ function createFakeMqtt() {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-async function setup({ watchdog, baselineMs = 0, now } = {}) {
+async function setup({ baselineMs = 0, now } = {}) {
   const client = createFakeMqtt();
   const discovery = createFakeGladys();
   const probe = new TydomBridge(discovery, { debounceMs: 0, connect: () => client });
@@ -52,7 +52,7 @@ async function setup({ watchdog, baselineMs = 0, now } = {}) {
   bridge.start(normalizeConfig({ mqtt_host: 'h' }));
   for (const f of FIXTURES) client.receive(f.topic, f.payload);
   await flush();
-  const scenes = registerScenes(gladys, bridge, { watchdog, baselineMs, now });
+  const scenes = registerScenes(gladys, bridge, { baselineMs, now });
   await gladys.connect();
   return { gladys, client, bridge, scenes, devices };
 }
@@ -126,28 +126,11 @@ test('shutter_order scene action drives a shutter', async () => {
   assert.equal(unknown.success, false);
 });
 
-const eventKeys = (gladys) => gladys.fake.sceneEvents.map((e) => e.body?.key ?? e.key);
 const eventBody = (e) => e.body ?? e;
 const byCategory = (devices, category) =>
   devices.find((d) => d.features.some((f) => f.category === category));
 const featureOf = (device, category, type) =>
   device.features.find((f) => f.category === category && f.type === type);
-
-test('gateway_unresponsive fires once per watchdog outage, gateway_restored after', async () => {
-  const watchdog = new EventEmitter();
-  const { gladys, bridge } = await setup({ watchdog });
-  bridge.emit('activity');
-  watchdog.emit('restart', 'tydom2mqtt does not answer');
-  watchdog.emit('restart', 'tydom2mqtt does not answer');
-  bridge.emit('activity');
-  bridge.emit('activity');
-  await flush();
-  assert.deepEqual(eventKeys(gladys), [
-    SCENE_TRIGGERS.GATEWAY_UNRESPONSIVE,
-    SCENE_TRIGGERS.GATEWAY_RESTORED,
-  ]);
-  assert.equal(eventBody(gladys.fake.sceneEvents[0]).data.reason, 'tydom2mqtt does not answer');
-});
 
 test('new_device fires for a device announced after the baseline, not added in Gladys', async () => {
   let clock = 0;

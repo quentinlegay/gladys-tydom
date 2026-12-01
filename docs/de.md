@@ -79,11 +79,6 @@ Im Szeneneditor ergänzt die Tydom-Integration:
 - **Tydom-Verbindung verloren** — der MQTT-Broker von tydom2mqtt ist nicht
   erreichbar. Variable: `reason`. Einmal pro Ausfall.
 - **Tydom-Verbindung wiederhergestellt** — der Broker ist wieder erreichbar.
-- **Tydom-Gateway antwortet nicht** — tydom2mqtt hat das Tydom-Gateway verloren
-  (keine Daten mehr); die Integration startet es neu. Variable: `reason`.
-  Einmal pro Ausfall, nur wenn Gladys tydom2mqtt verwaltet.
-- **Tydom-Gateway antwortet wieder** — tydom2mqtt veröffentlicht wieder
-  Tydom-Daten.
 - **Neues Tydom-Gerät gefunden** — tydom2mqtt hat ein Gerät gemeldet, das noch
   nicht in Gladys hinzugefügt ist (z. B. nach dem Anlernen in der Tydom-App).
   Variablen: `device_name`, `tydom_id`. Beim Start der Integration bereits

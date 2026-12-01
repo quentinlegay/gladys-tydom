@@ -77,11 +77,6 @@ En el editor de escenas, la integración Tydom añade:
 - **Conexión Tydom perdida** — el broker MQTT de tydom2mqtt no está accesible.
   Variable: `reason`. Una vez por corte.
 - **Conexión Tydom restablecida** — el broker vuelve a estar accesible.
-- **La pasarela Tydom no responde** — tydom2mqtt ha perdido la pasarela Tydom
-  (ya no hay datos); la integración lo reinicia. Variable: `reason`. Una vez por
-  corte, solo cuando Gladys gestiona tydom2mqtt.
-- **La pasarela Tydom responde de nuevo** — tydom2mqtt vuelve a publicar los
-  datos Tydom.
 - **Nuevo dispositivo Tydom encontrado** — tydom2mqtt ha anunciado un
   dispositivo que aún no está añadido en Gladys (por ejemplo, tras emparejarlo
   en la app Tydom). Variables: `device_name`, `tydom_id`. Los dispositivos ya

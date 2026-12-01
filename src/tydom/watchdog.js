@@ -15,7 +15,6 @@
 //     is restarted.
 // -----------------------------------------------------------------------------
 
-import { EventEmitter } from 'node:events';
 import { createLogger } from '@gladysassistant/integration-sdk';
 
 const logger = createLogger({ name: 'watchdog' });
@@ -31,11 +30,7 @@ export const WATCHDOG_DEFAULTS = {
   restartCooldownMs: 5 * 60_000,
 };
 
-/**
- * Events:
- *   - 'restart' (reason) tydom2mqtt stayed silent and is being restarted
- */
-export class TydomWatchdog extends EventEmitter {
+export class TydomWatchdog {
   /**
    * @param {object} options
    * @param {import('./bridge.js').TydomBridge} options.bridge
@@ -44,7 +39,6 @@ export class TydomWatchdog extends EventEmitter {
    * @param {() => number} [options.now]
    */
   constructor({ bridge, probe, restart, now = Date.now, ...timings }) {
-    super();
     this.bridge = bridge;
     this.probe = probe;
     this.restart = restart;
@@ -135,7 +129,6 @@ export class TydomWatchdog extends EventEmitter {
     }
     this.lastRestartAt = this.now();
     logger.warn('tydom2mqtt does not answer (Tydom connection lost?): restarting it');
-    this.emit('restart', 'tydom2mqtt does not answer');
     try {
       await this.restart();
     } catch (err) {

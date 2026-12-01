@@ -381,48 +381,6 @@
       }
     },
     {
-      "key": "gateway_unresponsive",
-      "label": {
-        "en": "Tydom gateway not responding",
-        "fr": "Box Tydom ne répond plus",
-        "de": "Tydom-Gateway antwortet nicht",
-        "es": "La pasarela Tydom no responde"
-      },
-      "description": {
-        "en": "tydom2mqtt lost the Tydom gateway (no data any more): the integration restarts it.",
-        "fr": "tydom2mqtt a perdu la box Tydom (plus aucune donnée) : l'intégration le redémarre.",
-        "de": "tydom2mqtt hat das Tydom-Gateway verloren (keine Daten mehr): Die Integration startet es neu.",
-        "es": "tydom2mqtt ha perdido la pasarela Tydom (ya no hay datos): la integración lo reinicia."
-      },
-      "variables": [
-        {
-          "key": "reason",
-          "type": "string",
-          "label": {
-            "en": "Reason",
-            "fr": "Raison",
-            "de": "Grund",
-            "es": "Motivo"
-          }
-        }
-      ]
-    },
-    {
-      "key": "gateway_restored",
-      "label": {
-        "en": "Tydom gateway responding again",
-        "fr": "Box Tydom de nouveau joignable",
-        "de": "Tydom-Gateway antwortet wieder",
-        "es": "La pasarela Tydom responde de nuevo"
-      },
-      "description": {
-        "en": "tydom2mqtt publishes Tydom data again after the gateway stopped responding.",
-        "fr": "tydom2mqtt publie de nouveau les données Tydom après une perte de la box.",
-        "de": "tydom2mqtt veröffentlicht wieder Tydom-Daten, nachdem das Gateway nicht mehr antwortete.",
-        "es": "tydom2mqtt vuelve a publicar los datos Tydom tras la pérdida de la pasarela."
-      }
-    },
-    {
       "key": "new_device",
       "label": {
         "en": "New Tydom device found",
