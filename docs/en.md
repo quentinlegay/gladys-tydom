@@ -73,6 +73,14 @@ In the scene editor, the Tydom integration adds:
 - **Tydom connection lost** — the MQTT broker of tydom2mqtt is unreachable.
   Variable: `reason`. Fired once per outage.
 - **Tydom connection restored** — the broker is reachable again.
+- **Tydom gateway not responding** — tydom2mqtt lost the Tydom gateway (no
+  data any more); the integration restarts it. Variable: `reason`. Fired once
+  per outage, only when Gladys manages tydom2mqtt.
+- **Tydom gateway responding again** — tydom2mqtt publishes Tydom data again.
+- **New Tydom device found** — tydom2mqtt announced a device not added in Gladys
+  yet (for example after pairing it in the Tydom app). Variables:
+  `device_name`, `tydom_id`. The devices already known when the integration
+  starts are not reported.
 
 **Actions** (what a scene can do)
 
@@ -81,6 +89,17 @@ In the scene editor, the Tydom integration adds:
 - **Send an order to a Tydom shutter** — fields: the shutter, the order (open,
   stop, close, exact position) and the position (0-100) for an exact position.
   Output: `order`.
+- **Send an order to several Tydom shutters** — fields: the shutters (all if
+  empty) and the order (open, stop, close). Output: `shutters`, the number of
+  shutters ordered.
+- **Control a Tydom light** — fields: the light, the order (on, off,
+  brightness) and the brightness (0-100 %) for the brightness order. Output:
+  `order`.
+- **Set a Tydom thermostat setpoint** — fields: the thermostat and the target
+  temperature, rounded to 0.5 °C and kept within the thermostat limits. Output:
+  `temperature`, the setpoint sent.
+- **Activate a Tydom gate or door** — field: the gate or door. Sends one
+  impulse: it opens, stops or closes depending on its current movement.
 
 **Dashboard**: the three widgets are described in the next section.
 

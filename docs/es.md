@@ -77,6 +77,15 @@ En el editor de escenas, la integración Tydom añade:
 - **Conexión Tydom perdida** — el broker MQTT de tydom2mqtt no está accesible.
   Variable: `reason`. Una vez por corte.
 - **Conexión Tydom restablecida** — el broker vuelve a estar accesible.
+- **La pasarela Tydom no responde** — tydom2mqtt ha perdido la pasarela Tydom
+  (ya no hay datos); la integración lo reinicia. Variable: `reason`. Una vez por
+  corte, solo cuando Gladys gestiona tydom2mqtt.
+- **La pasarela Tydom responde de nuevo** — tydom2mqtt vuelve a publicar los
+  datos Tydom.
+- **Nuevo dispositivo Tydom encontrado** — tydom2mqtt ha anunciado un
+  dispositivo que aún no está añadido en Gladys (por ejemplo, tras emparejarlo
+  en la app Tydom). Variables: `device_name`, `tydom_id`. Los dispositivos ya
+  conocidos al iniciar la integración no se señalan.
 
 **Acciones** (lo que una escena puede hacer)
 
@@ -85,6 +94,16 @@ En el editor de escenas, la integración Tydom añade:
 - **Enviar una orden a una persiana Tydom** — campos: la persiana, la orden
   (abrir, parar, cerrar, posición exacta) y la posición (0-100) para una
   posición exacta. Salida: `order`.
+- **Enviar una orden a varias persianas Tydom** — campos: las persianas (todas
+  si vacío) y la orden (abrir, parar, cerrar). Salida: `shutters`, el número de
+  persianas accionadas.
+- **Controlar una luz Tydom** — campos: la luz, la orden (encender, apagar,
+  brillo) y el brillo (0-100 %) para la orden brillo. Salida: `order`.
+- **Ajustar la consigna de un termostato Tydom** — campos: el termostato y la
+  temperatura de consigna, redondeada a 0,5 °C y dentro de los límites del
+  termostato. Salida: `temperature`, la consigna enviada.
+- **Accionar un portón o puerta Tydom** — campo: el portón o la puerta. Envía un
+  impulso: se abre, se para o se cierra según su movimiento actual.
 
 **Panel**: los tres widgets se describen en la sección siguiente.
 

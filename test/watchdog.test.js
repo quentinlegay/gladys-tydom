@@ -49,10 +49,13 @@ test('a silent command probes tydom2mqtt, which is left alone when it answers', 
 });
 
 test('a stuck tydom2mqtt is restarted, once per cooldown', async (t) => {
-  const { bridge, calls } = setup(t, { answers: false });
+  const { bridge, watchdog, calls } = setup(t, { answers: false });
+  const restartEvents = [];
+  watchdog.on('restart', (reason) => restartEvents.push(reason));
   bridge.emit('command');
   await wait(60);
   assert.deepEqual(calls, { probes: 1, restarts: 1 });
+  assert.equal(restartEvents.length, 1, "'restart' feeds the gateway_unresponsive trigger");
 
   bridge.emit('command');
   await wait(60);

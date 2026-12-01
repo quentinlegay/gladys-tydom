@@ -11,8 +11,13 @@ workflow turns the `Unreleased` section into the new version when it bumps it.
 
 - Scene triggers: **Tydom battery low**, **Tydom connection lost** and
   **Tydom connection restored**.
+- Scene triggers: **Tydom gateway not responding**, **Tydom gateway responding
+  again** and **New Tydom device found**.
 - Scene actions: **Resynchronize Tydom devices** and **Send an order to a Tydom
   shutter** (open, stop, close, exact position).
+- Scene actions: **Send an order to several Tydom shutters**, **Control a Tydom
+  light**, **Set a Tydom thermostat setpoint** and **Activate a Tydom gate or
+  door**.
 - Optional **Tydom local IP address** setting, used when the Gladys **Prefer
   the local connection** toggle is on; the devices now show their transport
   (local or cloud).

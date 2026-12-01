@@ -79,6 +79,15 @@ Im Szeneneditor ergänzt die Tydom-Integration:
 - **Tydom-Verbindung verloren** — der MQTT-Broker von tydom2mqtt ist nicht
   erreichbar. Variable: `reason`. Einmal pro Ausfall.
 - **Tydom-Verbindung wiederhergestellt** — der Broker ist wieder erreichbar.
+- **Tydom-Gateway antwortet nicht** — tydom2mqtt hat das Tydom-Gateway verloren
+  (keine Daten mehr); die Integration startet es neu. Variable: `reason`.
+  Einmal pro Ausfall, nur wenn Gladys tydom2mqtt verwaltet.
+- **Tydom-Gateway antwortet wieder** — tydom2mqtt veröffentlicht wieder
+  Tydom-Daten.
+- **Neues Tydom-Gerät gefunden** — tydom2mqtt hat ein Gerät gemeldet, das noch
+  nicht in Gladys hinzugefügt ist (z. B. nach dem Anlernen in der Tydom-App).
+  Variablen: `device_name`, `tydom_id`. Beim Start der Integration bereits
+  bekannte Geräte werden nicht gemeldet.
 
 **Aktionen** (was eine Szene tun kann)
 
@@ -87,6 +96,17 @@ Im Szeneneditor ergänzt die Tydom-Integration:
 - **Befehl an einen Tydom-Rollladen senden** — Felder: der Rollladen, der Befehl
   (öffnen, stoppen, schließen, genaue Position) und die Position (0-100) für
   eine genaue Position. Ausgabe: `order`.
+- **Befehl an mehrere Tydom-Rollläden senden** — Felder: die Rollläden (alle,
+  wenn leer) und der Befehl (öffnen, stoppen, schließen). Ausgabe: `shutters`,
+  die Anzahl angesteuerter Rollläden.
+- **Tydom-Licht steuern** — Felder: das Licht, der Befehl (einschalten,
+  ausschalten, Helligkeit) und die Helligkeit (0-100 %) für den Befehl
+  Helligkeit. Ausgabe: `order`.
+- **Sollwert eines Tydom-Thermostats setzen** — Felder: das Thermostat und die
+  Solltemperatur, auf 0,5 °C gerundet und innerhalb der Grenzen des Thermostats.
+  Ausgabe: `temperature`, der gesendete Sollwert.
+- **Tydom-Tor oder -Tür betätigen** — Feld: das Tor oder die Tür. Sendet einen
+  Impuls: Es öffnet, stoppt oder schließt je nach aktueller Bewegung.
 
 **Dashboard**: Die drei Widgets sind im nächsten Abschnitt beschrieben.
 

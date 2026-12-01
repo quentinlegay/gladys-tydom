@@ -6,7 +6,15 @@ import { TydomBridge } from '../src/tydom/bridge.js';
 import { normalizeConfig } from '../src/config.js';
 import { COVER_STATE } from '../src/tydom/mapping.js';
 import { SCENE_ACTIONS, SCENE_TRIGGERS, registerScenes } from '../src/scenes.js';
-import { coverBatteryConfig, coverConfig } from './fixtures/discovery.js';
+import {
+  climateConfig,
+  coverBatteryConfig,
+  coverConfig,
+  gateConfig,
+  lightConfig,
+} from './fixtures/discovery.js';
+
+const FIXTURES = [coverConfig, coverBatteryConfig, lightConfig, gateConfig, climateConfig];
 
 function createFakeMqtt() {
   const client = new EventEmitter();
@@ -29,12 +37,12 @@ function createFakeMqtt() {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-async function setup() {
+async function setup({ watchdog, baselineMs = 0, now } = {}) {
   const client = createFakeMqtt();
   const discovery = createFakeGladys();
   const probe = new TydomBridge(discovery, { debounceMs: 0, connect: () => client });
   probe.start(normalizeConfig({ mqtt_host: 'h' }));
-  for (const f of [coverConfig, coverBatteryConfig]) client.receive(f.topic, f.payload);
+  for (const f of FIXTURES) client.receive(f.topic, f.payload);
   await flush();
   const devices = probe.buildDevices().map((d) => ({ ...d, name: `${d.name} (Gladys)` }));
   probe.stop();
@@ -42,9 +50,9 @@ async function setup() {
   const gladys = createFakeGladys({ devices });
   const bridge = new TydomBridge(gladys, { debounceMs: 0, connect: () => client });
   bridge.start(normalizeConfig({ mqtt_host: 'h' }));
-  for (const f of [coverConfig, coverBatteryConfig]) client.receive(f.topic, f.payload);
+  for (const f of FIXTURES) client.receive(f.topic, f.payload);
   await flush();
-  const scenes = registerScenes(gladys, bridge);
+  const scenes = registerScenes(gladys, bridge, { watchdog, baselineMs, now });
   await gladys.connect();
   return { gladys, client, bridge, scenes, devices };
 }
@@ -116,4 +124,165 @@ test('shutter_order scene action drives a shutter', async () => {
     order: 'open',
   });
   assert.equal(unknown.success, false);
+});
+
+const eventKeys = (gladys) => gladys.fake.sceneEvents.map((e) => e.body?.key ?? e.key);
+const eventBody = (e) => e.body ?? e;
+const byCategory = (devices, category) =>
+  devices.find((d) => d.features.some((f) => f.category === category));
+const featureOf = (device, category, type) =>
+  device.features.find((f) => f.category === category && f.type === type);
+
+test('gateway_unresponsive fires once per watchdog outage, gateway_restored after', async () => {
+  const watchdog = new EventEmitter();
+  const { gladys, bridge } = await setup({ watchdog });
+  bridge.emit('activity');
+  watchdog.emit('restart', 'tydom2mqtt does not answer');
+  watchdog.emit('restart', 'tydom2mqtt does not answer');
+  bridge.emit('activity');
+  bridge.emit('activity');
+  await flush();
+  assert.deepEqual(eventKeys(gladys), [
+    SCENE_TRIGGERS.GATEWAY_UNRESPONSIVE,
+    SCENE_TRIGGERS.GATEWAY_RESTORED,
+  ]);
+  assert.equal(eventBody(gladys.fake.sceneEvents[0]).data.reason, 'tydom2mqtt does not answer');
+});
+
+test('new_device fires for a device announced after the baseline, not added in Gladys', async () => {
+  let clock = 0;
+  const { gladys, bridge, devices } = await setup({ baselineMs: 1000, now: () => clock });
+  bridge.emit('connected');
+  // Retained replay: part of the baseline.
+  bridge.emit('devices', devices);
+  clock = 2000;
+  const known = devices[0];
+  const fresh = {
+    name: 'Volet chambre',
+    external_id: known.external_id.replace(/[^:]+$/, '1699999999_1699999999'),
+    features: [],
+    params: [{ name: 'tydom_id', value: '1699999999_1699999999' }],
+  };
+  bridge.emit('devices', [...devices, fresh]);
+  bridge.emit('devices', [...devices, fresh]);
+  await flush();
+  const events = gladys.fake.sceneEvents.filter(
+    (e) => eventBody(e).key === SCENE_TRIGGERS.NEW_DEVICE,
+  );
+  assert.equal(events.length, 1);
+  assert.deepEqual(eventBody(events[0]).data, {
+    device_name: 'Volet chambre',
+    tydom_id: '1699999999_1699999999',
+  });
+});
+
+test('new_device stays silent during the baseline window', async () => {
+  let clock = 0;
+  const { gladys, bridge, devices } = await setup({ baselineMs: 1000, now: () => clock });
+  bridge.emit('connected');
+  bridge.emit('devices', devices.slice(0, 1));
+  clock = 500;
+  bridge.emit('devices', devices);
+  await flush();
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+});
+
+test('shutters_order sends the order to every shutter, or to the chosen ones', async () => {
+  const { gladys, client, devices } = await setup();
+  const shutter = byCategory(devices, 'shutter');
+  const all = await gladys.fake.sceneAction(SCENE_ACTIONS.SHUTTERS_ORDER, { order: 'close' });
+  assert.equal(all.success, true);
+  assert.deepEqual(all.data.outputs, { shutters: 1 });
+  assert.equal(client.publications.at(-1).payload, 'DOWN');
+
+  const chosen = await gladys.fake.sceneAction(SCENE_ACTIONS.SHUTTERS_ORDER, {
+    shutters: [shutter.external_id],
+    order: 'open',
+  });
+  assert.equal(chosen.success, true);
+  assert.equal(client.publications.at(-1).payload, 'UP');
+
+  const none = await gladys.fake.sceneAction(SCENE_ACTIONS.SHUTTERS_ORDER, {
+    shutters: ['nope'],
+    order: 'open',
+  });
+  assert.equal(none.success, false);
+});
+
+test('light_order turns a light on, off and sets its brightness', async () => {
+  const { gladys, client, devices } = await setup();
+  const light = byCategory(devices, 'light');
+  const off = await gladys.fake.sceneAction(SCENE_ACTIONS.LIGHT_ORDER, {
+    light: light.external_id,
+    order: 'off',
+  });
+  assert.equal(off.success, true);
+  assert.deepEqual(client.publications.at(-1), {
+    topic: lightConfig.payload.command_topic,
+    payload: 'OFF',
+  });
+  const dim = await gladys.fake.sceneAction(SCENE_ACTIONS.LIGHT_ORDER, {
+    light: light.external_id,
+    order: 'brightness',
+    brightness: 40,
+  });
+  assert.equal(dim.success, true);
+  assert.deepEqual(client.publications.at(-1), {
+    topic: lightConfig.payload.brightness_command_topic,
+    payload: '40',
+  });
+  const missing = await gladys.fake.sceneAction(SCENE_ACTIONS.LIGHT_ORDER, {
+    light: light.external_id,
+    order: 'brightness',
+  });
+  assert.equal(missing.success, false);
+  const notLight = await gladys.fake.sceneAction(SCENE_ACTIONS.LIGHT_ORDER, {
+    light: byCategory(devices, 'shutter').external_id,
+    order: 'on',
+  });
+  assert.equal(notLight.success, false);
+});
+
+test('set_setpoint rounds and clamps the target temperature', async () => {
+  const { gladys, client, devices } = await setup();
+  const thermostat = byCategory(devices, 'thermostat');
+  const ack = await gladys.fake.sceneAction(SCENE_ACTIONS.SET_SETPOINT, {
+    thermostat: thermostat.external_id,
+    temperature: 19.3,
+  });
+  assert.equal(ack.success, true);
+  assert.deepEqual(ack.data.outputs, { temperature: 19.5 });
+  assert.deepEqual(client.publications.at(-1), {
+    topic: climateConfig.payload.temperature_command_topic,
+    payload: '19.5',
+  });
+  const max = featureOf(thermostat, 'thermostat', 'target-temperature').max;
+  const high = await gladys.fake.sceneAction(SCENE_ACTIONS.SET_SETPOINT, {
+    thermostat: thermostat.external_id,
+    temperature: 80,
+  });
+  assert.equal(high.data.outputs.temperature, max);
+  const wrong = await gladys.fake.sceneAction(SCENE_ACTIONS.SET_SETPOINT, {
+    thermostat: byCategory(devices, 'light').external_id,
+    temperature: 20,
+  });
+  assert.equal(wrong.success, false);
+});
+
+test('gate_pulse sends one impulse to a gate', async () => {
+  const { gladys, client, devices } = await setup();
+  const gate = byCategory(devices, 'switch');
+  const ack = await gladys.fake.sceneAction(SCENE_ACTIONS.GATE_PULSE, {
+    device: gate.external_id,
+  });
+  assert.equal(ack.success, true);
+  assert.deepEqual(client.publications.at(-1), {
+    topic: gateConfig.payload.command_topic,
+    payload: 'TOGGLE',
+  });
+  client.connected = false;
+  const offline = await gladys.fake.sceneAction(SCENE_ACTIONS.GATE_PULSE, {
+    device: gate.external_id,
+  });
+  assert.equal(offline.success, false);
 });
