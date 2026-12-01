@@ -66,6 +66,35 @@ Lamellenneigung.
   Nutzen Sie dies, nachdem Sie Ihrer Tydom-Installation ein Gerät hinzugefügt
   haben.
 
+## Szenen und Dashboards
+
+Im Szeneneditor ergänzt die Tydom-Integration:
+
+**Auslöser** (was eine Szene startet)
+
+- **Tydom-Batterie schwach** — ein Gerät meldet eine schwache Batterie
+  (Batteriefehler oder Stand bei 15 % oder weniger). Filter: ein Gerät (alle,
+  wenn leer). Variablen: `device_name`, `level`. Wird einmal ausgelöst, wenn
+  die Batterie schwach wird.
+- **Tydom-Verbindung verloren** — der MQTT-Broker von tydom2mqtt ist nicht
+  erreichbar. Variable: `reason`. Einmal pro Ausfall.
+- **Tydom-Verbindung wiederhergestellt** — der Broker ist wieder erreichbar.
+
+**Aktionen** (was eine Szene tun kann)
+
+- **Tydom-Geräte neu synchronisieren** — wie die Schaltfläche im Abschnitt
+  Aktionen. Ausgabe: `devices`, die Anzahl bekannter Geräte.
+- **Befehl an einen Tydom-Rollladen senden** — Felder: der Rollladen, der Befehl
+  (öffnen, stoppen, schließen, genaue Position) und die Position (0-100) für
+  eine genaue Position. Ausgabe: `order`.
+
+**Dashboard**: Die drei Widgets sind im nächsten Abschnitt beschrieben.
+
+**Lokal oder Cloud**: Ist eine lokale IP angegeben, wählt die Option **Lokale
+Verbindung bevorzugen** von Gladys diese statt der Adresse im Feld IP der Tydom
+(zum Beispiel die Cloud mediation.tydom.com). Das Badge der Geräte zeigt den
+verwendeten Kanal.
+
 ## Dashboard-Widgets
 
 Wählen Sie unter **Dashboard → Bearbeiten

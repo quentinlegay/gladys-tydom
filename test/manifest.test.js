@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { DEFAULT_CONFIG, normalizeConfig } from '../src/config.js';
 import { CONTAINER_NAME, buildContainerEnv } from '../src/container.js';
 import { WIDGET_KEYS } from '../src/widgets.js';
+import { SCENE_ACTIONS, SCENE_TRIGGERS } from '../src/scenes.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
@@ -136,4 +137,32 @@ test('the sub-container env never carries Gladys reserved keys', () => {
   for (const key of Object.keys(env)) {
     assert.ok(!key.startsWith('GLADYS_'), `${key} is reserved`);
   }
+});
+
+test('scene triggers and actions are declared, translated and handled', () => {
+  assert.deepEqual(
+    manifest.scene_triggers.map((t) => t.key).sort(),
+    Object.values(SCENE_TRIGGERS).sort(),
+  );
+  assert.deepEqual(
+    manifest.scene_actions.map((a) => a.key).sort(),
+    Object.values(SCENE_ACTIONS).sort(),
+  );
+  const texts = [];
+  const collect = (value) => {
+    if (value && typeof value === 'object') {
+      if ('en' in value && typeof value.en === 'string') texts.push(value);
+      else Object.values(value).forEach(collect);
+    }
+  };
+  collect(manifest.scene_triggers);
+  collect(manifest.scene_actions);
+  for (const text of texts) {
+    for (const lang of ['en', 'fr', 'de', 'es']) {
+      assert.ok(text[lang], `missing "${lang}" in ${JSON.stringify(text)}`);
+    }
+  }
+  assert.ok(manifest.scene_triggers.every((t) => (t.variables ?? []).length || !t.fields));
+  assert.deepEqual(manifest.transports.sort(), ['cloud', 'local']);
+  assert.equal(manifest.countries, undefined);
 });

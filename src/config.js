@@ -16,6 +16,8 @@ export const DEFAULT_CONFIG = {
   tydom_mac: '',
   tydom_password: '',
   tydom_ip: 'mediation.tydom.com', // remote mode through the Delta Dore cloud
+  tydom_local_ip: '', // optional LAN address, used when "prefer local" is on
+  prefer_local: true, // GLADYS_PREFER_LOCAL
   deltadore_login: '',
   deltadore_password: '',
   tydom_polling_interval: 300, // seconds
@@ -42,6 +44,10 @@ export function normalizeConfig(raw = {}) {
     tydom_mac: trimmed(raw.tydom_mac, DEFAULT_CONFIG.tydom_mac).replace(/[:-]/g, '').toUpperCase(),
     tydom_password: trimmed(raw.tydom_password, DEFAULT_CONFIG.tydom_password),
     tydom_ip: trimmed(raw.tydom_ip, '') || DEFAULT_CONFIG.tydom_ip,
+    tydom_local_ip: trimmed(raw.tydom_local_ip, DEFAULT_CONFIG.tydom_local_ip),
+    // Reserved key of the "Prefer the local connection" toggle: anything but
+    // an explicit false means true.
+    prefer_local: raw.GLADYS_PREFER_LOCAL !== false && raw.GLADYS_PREFER_LOCAL !== 'false',
     deltadore_login: trimmed(raw.deltadore_login, DEFAULT_CONFIG.deltadore_login),
     deltadore_password: trimmed(raw.deltadore_password, DEFAULT_CONFIG.deltadore_password),
     mqtt_host: trimmed(raw.mqtt_host, DEFAULT_CONFIG.mqtt_host),
@@ -55,6 +61,27 @@ export function normalizeConfig(raw = {}) {
     // Anything but an explicit false means true.
     manage_container: raw.manage_container !== false && raw.manage_container !== 'false',
   };
+}
+
+/** Cloud address of the Delta Dore mediation service. */
+export const CLOUD_HOST = DEFAULT_CONFIG.tydom_ip;
+
+/**
+ * Address of the gateway handed to tydom2mqtt: the local one when the user
+ * prefers the local connection and gave it, `tydom_ip` otherwise.
+ * @param {ReturnType<typeof normalizeConfig>} config
+ */
+export function tydomHost(config) {
+  return config.prefer_local && config.tydom_local_ip ? config.tydom_local_ip : config.tydom_ip;
+}
+
+/**
+ * Transport really used to reach the gateway ('cloud' through the Delta Dore
+ * mediation, 'local' on the home network).
+ * @param {ReturnType<typeof normalizeConfig>} config
+ */
+export function tydomTransport(config) {
+  return tydomHost(config).toLowerCase() === CLOUD_HOST ? 'cloud' : 'local';
 }
 
 /**

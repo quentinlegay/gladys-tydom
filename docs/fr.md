@@ -66,6 +66,34 @@ inclinaison des lames.
   la configuration Tydom et de republier tous les appareils. À utiliser après
   avoir ajouté un appareil à votre installation Tydom.
 
+## Scènes et tableaux de bord
+
+Dans l'éditeur de scènes, l'intégration Tydom ajoute :
+
+**Déclencheurs** (ce qui démarre une scène)
+
+- **Pile Tydom faible** — un appareil signale une pile faible (défaut de pile,
+  ou niveau à 15 % ou moins). Filtre : un appareil (tous si vide). Variables :
+  `device_name`, `level`. Émis une fois quand la pile devient faible.
+- **Connexion Tydom perdue** — le broker MQTT de tydom2mqtt est injoignable.
+  Variable : `reason`. Émis une fois par coupure.
+- **Connexion Tydom rétablie** — le broker est de nouveau joignable.
+
+**Actions** (ce qu'une scène peut faire)
+
+- **Resynchroniser les appareils Tydom** — comme le bouton de la section
+  Actions. Sortie : `devices`, le nombre d'appareils connus.
+- **Envoyer un ordre à un volet Tydom** — champs : le volet, l'ordre (ouvrir,
+  stop, fermer, position précise) et la position (0-100) pour une position
+  précise. Sortie : `order`.
+
+**Tableau de bord** : les trois widgets sont décrits dans la section suivante.
+
+**Local ou cloud** : avec une IP locale renseignée, l'option **Préférer la
+connexion locale** de Gladys la choisit plutôt que l'adresse du champ IP de la
+Tydom (par exemple le cloud mediation.tydom.com). Le badge des appareils
+indique le canal utilisé.
+
 ## Widgets du tableau de bord
 
 Dans **Tableau de bord → Modifier →

@@ -61,6 +61,34 @@ Not supported yet: alarm, heating modes and presets, shutter tilt.
   configuration and republish every device. Use it after adding a device to
   your Tydom installation.
 
+## Scenes and dashboards
+
+In the scene editor, the Tydom integration adds:
+
+**Triggers** (what starts a scene)
+
+- **Tydom battery low** — a device reports a low battery (defect flag, or level
+  at or below 15 %). Filter: a device (any if empty). Variables: `device_name`,
+  `level`. Fired once when the battery goes low.
+- **Tydom connection lost** — the MQTT broker of tydom2mqtt is unreachable.
+  Variable: `reason`. Fired once per outage.
+- **Tydom connection restored** — the broker is reachable again.
+
+**Actions** (what a scene can do)
+
+- **Resynchronize Tydom devices** — same as the Actions button above. Output:
+  `devices`, the number of known devices.
+- **Send an order to a Tydom shutter** — fields: the shutter, the order (open,
+  stop, close, exact position) and the position (0-100) for an exact position.
+  Output: `order`.
+
+**Dashboard**: the three widgets are described in the next section.
+
+**Local or cloud**: with a local IP filled in, the **Prefer the local
+connection** toggle of Gladys chooses it over the address of the Tydom IP field
+(for example the cloud mediation.tydom.com). The badge of the devices shows the
+channel in use.
+
 ## Dashboard widgets
 
 In **Dashboard → Edit → Add a widget**, pick
