@@ -379,43 +379,6 @@
         "de": "Der von tydom2mqtt genutzte MQTT-Broker ist wieder erreichbar.",
         "es": "El broker MQTT usado por tydom2mqtt vuelve a estar accesible."
       }
-    },
-    {
-      "key": "new_device",
-      "label": {
-        "en": "New Tydom device found",
-        "fr": "Nouvel appareil Tydom trouvé",
-        "de": "Neues Tydom-Gerät gefunden",
-        "es": "Nuevo dispositivo Tydom encontrado"
-      },
-      "description": {
-        "en": "tydom2mqtt announced a device that is not added in Gladys yet (e.g. after pairing it in the Tydom app).",
-        "fr": "tydom2mqtt a annoncé un appareil pas encore ajouté dans Gladys (par exemple après l'avoir appairé dans l'application Tydom).",
-        "de": "tydom2mqtt hat ein Gerät gemeldet, das noch nicht in Gladys hinzugefügt ist (z. B. nach dem Anlernen in der Tydom-App).",
-        "es": "tydom2mqtt ha anunciado un dispositivo que aún no está añadido en Gladys (por ejemplo, tras emparejarlo en la app Tydom)."
-      },
-      "variables": [
-        {
-          "key": "device_name",
-          "type": "string",
-          "label": {
-            "en": "Device name",
-            "fr": "Nom de l'appareil",
-            "de": "Gerätename",
-            "es": "Nombre del dispositivo"
-          }
-        },
-        {
-          "key": "tydom_id",
-          "type": "string",
-          "label": {
-            "en": "Tydom identifier",
-            "fr": "Identifiant Tydom",
-            "de": "Tydom-Kennung",
-            "es": "Identificador Tydom"
-          }
-        }
-      ]
     }
   ],
   "scene_actions": [

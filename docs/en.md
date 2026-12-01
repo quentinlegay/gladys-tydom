@@ -73,10 +73,6 @@ In the scene editor, the Tydom integration adds:
 - **Tydom connection lost** — the MQTT broker of tydom2mqtt is unreachable.
   Variable: `reason`. Fired once per outage.
 - **Tydom connection restored** — the broker is reachable again.
-- **New Tydom device found** — tydom2mqtt announced a device not added in Gladys
-  yet (for example after pairing it in the Tydom app). Variables:
-  `device_name`, `tydom_id`. The devices already known when the integration
-  starts are not reported.
 
 **Actions** (what a scene can do)
 

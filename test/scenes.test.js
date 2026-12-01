@@ -37,7 +37,7 @@ function createFakeMqtt() {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-async function setup({ baselineMs = 0, now } = {}) {
+async function setup() {
   const client = createFakeMqtt();
   const discovery = createFakeGladys();
   const probe = new TydomBridge(discovery, { debounceMs: 0, connect: () => client });
@@ -52,7 +52,7 @@ async function setup({ baselineMs = 0, now } = {}) {
   bridge.start(normalizeConfig({ mqtt_host: 'h' }));
   for (const f of FIXTURES) client.receive(f.topic, f.payload);
   await flush();
-  const scenes = registerScenes(gladys, bridge, { baselineMs, now });
+  const scenes = registerScenes(gladys, bridge);
   await gladys.connect();
   return { gladys, client, bridge, scenes, devices };
 }
@@ -126,49 +126,10 @@ test('shutter_order scene action drives a shutter', async () => {
   assert.equal(unknown.success, false);
 });
 
-const eventBody = (e) => e.body ?? e;
 const byCategory = (devices, category) =>
   devices.find((d) => d.features.some((f) => f.category === category));
 const featureOf = (device, category, type) =>
   device.features.find((f) => f.category === category && f.type === type);
-
-test('new_device fires for a device announced after the baseline, not added in Gladys', async () => {
-  let clock = 0;
-  const { gladys, bridge, devices } = await setup({ baselineMs: 1000, now: () => clock });
-  bridge.emit('connected');
-  // Retained replay: part of the baseline.
-  bridge.emit('devices', devices);
-  clock = 2000;
-  const known = devices[0];
-  const fresh = {
-    name: 'Volet chambre',
-    external_id: known.external_id.replace(/[^:]+$/, '1699999999_1699999999'),
-    features: [],
-    params: [{ name: 'tydom_id', value: '1699999999_1699999999' }],
-  };
-  bridge.emit('devices', [...devices, fresh]);
-  bridge.emit('devices', [...devices, fresh]);
-  await flush();
-  const events = gladys.fake.sceneEvents.filter(
-    (e) => eventBody(e).key === SCENE_TRIGGERS.NEW_DEVICE,
-  );
-  assert.equal(events.length, 1);
-  assert.deepEqual(eventBody(events[0]).data, {
-    device_name: 'Volet chambre',
-    tydom_id: '1699999999_1699999999',
-  });
-});
-
-test('new_device stays silent during the baseline window', async () => {
-  let clock = 0;
-  const { gladys, bridge, devices } = await setup({ baselineMs: 1000, now: () => clock });
-  bridge.emit('connected');
-  bridge.emit('devices', devices.slice(0, 1));
-  clock = 500;
-  bridge.emit('devices', devices);
-  await flush();
-  assert.equal(gladys.fake.sceneEvents.length, 0);
-});
 
 test('shutters_order sends the order to every shutter, or to the chosen ones', async () => {
   const { gladys, client, devices } = await setup();

@@ -5,8 +5,7 @@
 // Triggers (fired with `publishSceneEvent`, once per transition):
 //   - battery_low         a device battery went low;
 //   - connection_lost     the MQTT broker of tydom2mqtt became unreachable;
-//   - connection_restored it is reachable again;
-//   - new_device          tydom2mqtt announced a device not added in Gladys.
+//   - connection_restored it is reachable again.
 //
 // Actions (`onSceneAction`):
 //   - resync          asks tydom2mqtt to republish every device;
@@ -30,7 +29,6 @@ export const SCENE_TRIGGERS = {
   BATTERY_LOW: 'battery_low',
   CONNECTION_LOST: 'connection_lost',
   CONNECTION_RESTORED: 'connection_restored',
-  NEW_DEVICE: 'new_device',
 };
 
 export const SCENE_ACTIONS = {
@@ -46,10 +44,6 @@ const ORDERS = ['open', 'stop', 'close', 'position'];
 const GROUP_ORDERS = ['open', 'stop', 'close'];
 const LIGHT_ORDERS = ['on', 'off', 'brightness'];
 
-// Devices announced in this window after the first broker connection are the
-// retained discovery replay, not new devices.
-const NEW_DEVICE_BASELINE_MS = 60_000;
-
 function featureOf(device, category, type) {
   return (device.features ?? []).find((f) => f.category === category && f.type === type);
 }
@@ -61,18 +55,9 @@ function lastValue(bridge, feature) {
 
 /**
  * Wire the scene triggers and actions to the bridge.
- * @param {object} gladys  SDK instance
- * @param {import('./tydom/bridge.js').TydomBridge} bridge
- * @param {object} [options]
- * @param {number} [options.baselineMs]  see NEW_DEVICE_BASELINE_MS
- * @param {() => number} [options.now]
  * @returns {{ stop: () => void }}
  */
-export function registerScenes(
-  gladys,
-  bridge,
-  { baselineMs = NEW_DEVICE_BASELINE_MS, now = Date.now } = {},
-) {
+export function registerScenes(gladys, bridge) {
   /** @type {Map<string, boolean>} last "battery is low" verdict per feature */
   const lowBattery = new Map();
   let connectionUp = null;
@@ -139,30 +124,6 @@ export function registerScenes(
   };
   bridge.on('connected', connectedListener);
   bridge.on('disconnected', disconnectedListener);
-
-  // --- new_device -------------------------------------------------------------
-  /** external ids of the devices already announced by tydom2mqtt */
-  const announced = new Set();
-  let baselineUntil = null;
-  const baselineListener = () => {
-    baselineUntil ??= now() + baselineMs;
-  };
-  bridge.on('connected', baselineListener);
-  async function onDevices(devices) {
-    const fresh = devices.filter((d) => !announced.has(d.external_id));
-    for (const d of fresh) announced.add(d.external_id);
-    if (baselineUntil === null || now() < baselineUntil || fresh.length === 0) return;
-    const created = new Set((await gladys.getDevices()).map((d) => d.external_id));
-    for (const d of fresh) {
-      if (created.has(d.external_id)) continue;
-      const tydomId = (d.params ?? []).find((p) => p.name === 'tydom_id')?.value ?? null;
-      await fire(SCENE_TRIGGERS.NEW_DEVICE, { device_name: d.name, tydom_id: tydomId });
-    }
-  }
-  const devicesListener = (devices) => {
-    onDevices(devices).catch((err) => logger.warn(`new_device failed: ${err.message}`));
-  };
-  bridge.on('devices', devicesListener);
 
   // --- Actions ----------------------------------------------------------------
   gladys.onSceneAction(SCENE_ACTIONS.RESYNC, async () => {
@@ -267,8 +228,6 @@ export function registerScenes(
       bridge.off('state', stateListener);
       bridge.off('connected', connectedListener);
       bridge.off('disconnected', disconnectedListener);
-      bridge.off('connected', baselineListener);
-      bridge.off('devices', devicesListener);
     },
   };
 }
