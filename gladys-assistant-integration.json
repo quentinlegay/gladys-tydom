@@ -125,13 +125,36 @@
         "es": "Dirección IP de la Tydom"
       },
       "description": {
-        "en": "Local IP address of the gateway (recommended). Leave mediation.tydom.com to go through the Delta Dore cloud.",
-        "fr": "Adresse IP locale de la box (recommandé). Laissez mediation.tydom.com pour passer par le cloud Delta Dore.",
-        "de": "Lokale IP-Adresse des Gateways (empfohlen). Lassen Sie mediation.tydom.com stehen, um über die Delta Dore-Cloud zu gehen.",
-        "es": "Dirección IP local de la pasarela (recomendado). Deja mediation.tydom.com para pasar por la nube de Delta Dore."
+        "en": "Address of the gateway: its local IP (recommended) or mediation.tydom.com to go through the Delta Dore cloud. When you fill in the local IP below and prefer the local connection, that one wins.",
+        "fr": "Adresse de la box : son IP locale (recommandé) ou mediation.tydom.com pour passer par le cloud Delta Dore. Si vous renseignez l'IP locale ci-dessous et préférez la connexion locale, c'est elle qui est utilisée.",
+        "de": "Adresse des Gateways: seine lokale IP (empfohlen) oder mediation.tydom.com, um über die Delta Dore-Cloud zu gehen. Wenn Sie unten die lokale IP angeben und die lokale Verbindung bevorzugen, wird diese verwendet.",
+        "es": "Dirección de la pasarela: su IP local (recomendado) o mediation.tydom.com para pasar por la nube de Delta Dore. Si indicas la IP local de abajo y prefieres la conexión local, se usa esa."
       },
       "required": true,
       "default": "mediation.tydom.com"
+    },
+    {
+      "key": "tydom_local_ip",
+      "type": "string",
+      "label": {
+        "en": "Tydom local IP address (optional)",
+        "fr": "Adresse IP locale de la Tydom (facultatif)",
+        "de": "Lokale IP-Adresse der Tydom (optional)",
+        "es": "Dirección IP local de la Tydom (opcional)"
+      },
+      "description": {
+        "en": "Used instead of the address above when \"Prefer the local connection\" is on.",
+        "fr": "Utilisée à la place de l'adresse ci-dessus quand « Préférer la connexion locale » est activé.",
+        "de": "Wird anstelle der obigen Adresse verwendet, wenn \"Lokale Verbindung bevorzugen\" aktiviert ist.",
+        "es": "Se usa en lugar de la dirección anterior cuando \"Preferir la conexión local\" está activado."
+      },
+      "placeholder": {
+        "en": "192.168.1.20",
+        "fr": "192.168.1.20",
+        "de": "192.168.1.20",
+        "es": "192.168.1.20"
+      },
+      "required": false
     },
     {
       "key": "deltadore_login",
@@ -261,6 +284,169 @@
       },
       "required": false,
       "default": true
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "battery_low",
+      "label": {
+        "en": "Tydom battery low",
+        "fr": "Pile Tydom faible",
+        "de": "Tydom-Batterie schwach",
+        "es": "Pila Tydom baja"
+      },
+      "description": {
+        "en": "A Tydom device reports a low battery (defect flag, or level at or below 15 %).",
+        "fr": "Un appareil Tydom signale une pile faible (défaut de pile, ou niveau à 15 % ou moins).",
+        "de": "Ein Tydom-Gerät meldet eine schwache Batterie (Batteriefehler oder Stand bei 15 % oder weniger).",
+        "es": "Un dispositivo Tydom indica una pila baja (fallo de pila o nivel del 15 % o menos)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device (any if empty)",
+            "fr": "Appareil (tous si vide)",
+            "de": "Gerät (alle wenn leer)",
+            "es": "Dispositivo (todos si vacío)"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": { "en": "Device name", "fr": "Nom de l'appareil", "de": "Gerätename", "es": "Nombre del dispositivo" }
+        },
+        {
+          "key": "level",
+          "type": "number",
+          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)", "de": "Batteriestand (%)", "es": "Nivel de pila (%)" }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Tydom connection lost",
+        "fr": "Connexion Tydom perdue",
+        "de": "Tydom-Verbindung verloren",
+        "es": "Conexión Tydom perdida"
+      },
+      "description": {
+        "en": "The MQTT broker used by tydom2mqtt became unreachable: the Tydom devices are no longer updated.",
+        "fr": "Le broker MQTT utilisé par tydom2mqtt est devenu injoignable : les appareils Tydom ne sont plus mis à jour.",
+        "de": "Der von tydom2mqtt genutzte MQTT-Broker ist nicht mehr erreichbar: Die Tydom-Geräte werden nicht mehr aktualisiert.",
+        "es": "El broker MQTT usado por tydom2mqtt ya no está accesible: los dispositivos Tydom dejan de actualizarse."
+      },
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+        }
+      ]
+    },
+    {
+      "key": "connection_restored",
+      "label": {
+        "en": "Tydom connection restored",
+        "fr": "Connexion Tydom rétablie",
+        "de": "Tydom-Verbindung wiederhergestellt",
+        "es": "Conexión Tydom restablecida"
+      },
+      "description": {
+        "en": "The MQTT broker used by tydom2mqtt is reachable again.",
+        "fr": "Le broker MQTT utilisé par tydom2mqtt est de nouveau joignable.",
+        "de": "Der von tydom2mqtt genutzte MQTT-Broker ist wieder erreichbar.",
+        "es": "El broker MQTT usado por tydom2mqtt vuelve a estar accesible."
+      }
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "resync",
+      "label": {
+        "en": "Resynchronize Tydom devices",
+        "fr": "Resynchroniser les appareils Tydom",
+        "de": "Tydom-Geräte neu synchronisieren",
+        "es": "Resincronizar los dispositivos Tydom"
+      },
+      "description": {
+        "en": "Asks tydom2mqtt to reload the Tydom configuration and republish every device.",
+        "fr": "Demande à tydom2mqtt de recharger la configuration Tydom et de republier tous les appareils.",
+        "de": "Bittet tydom2mqtt, die Tydom-Konfiguration neu zu laden und alle Geräte erneut zu veröffentlichen.",
+        "es": "Pide a tydom2mqtt que recargue la configuración Tydom y republique todos los dispositivos."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "devices",
+          "type": "number",
+          "label": { "en": "Known devices", "fr": "Appareils connus", "de": "Bekannte Geräte", "es": "Dispositivos conocidos" }
+        }
+      ]
+    },
+    {
+      "key": "shutter_order",
+      "label": {
+        "en": "Send an order to a Tydom shutter",
+        "fr": "Envoyer un ordre à un volet Tydom",
+        "de": "Befehl an einen Tydom-Rollladen senden",
+        "es": "Enviar una orden a una persiana Tydom"
+      },
+      "description": {
+        "en": "Opens, stops, closes a shutter or moves it to an exact position.",
+        "fr": "Ouvre, arrête, ferme un volet ou le place à une position précise.",
+        "de": "Öffnet, stoppt, schließt einen Rollladen oder fährt ihn auf eine genaue Position.",
+        "es": "Abre, para, cierra una persiana o la lleva a una posición exacta."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "shutter",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Shutter", "fr": "Volet", "de": "Rollladen", "es": "Persiana" },
+          "required": true
+        },
+        {
+          "key": "order",
+          "type": "select",
+          "label": { "en": "Order", "fr": "Ordre", "de": "Befehl", "es": "Orden" },
+          "options": [
+            { "value": "open", "label": { "en": "Open", "fr": "Ouvrir", "de": "Öffnen", "es": "Abrir" } },
+            { "value": "stop", "label": { "en": "Stop", "fr": "Stop", "de": "Stopp", "es": "Parar" } },
+            { "value": "close", "label": { "en": "Close", "fr": "Fermer", "de": "Schließen", "es": "Cerrar" } },
+            { "value": "position", "label": { "en": "Exact position", "fr": "Position précise", "de": "Genaue Position", "es": "Posición exacta" } }
+          ],
+          "required": true,
+          "default": "open"
+        },
+        {
+          "key": "position",
+          "type": "number",
+          "label": {
+            "en": "Position (0 closed - 100 open), for \"Exact position\"",
+            "fr": "Position (0 fermé - 100 ouvert), pour « Position précise »",
+            "de": "Position (0 geschlossen - 100 offen), für \"Genaue Position\"",
+            "es": "Posición (0 cerrada - 100 abierta), para \"Posición exacta\""
+          },
+          "required": false,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "outputs": [
+        {
+          "key": "order",
+          "type": "string",
+          "label": { "en": "Order sent", "fr": "Ordre envoyé", "de": "Gesendeter Befehl", "es": "Orden enviada" }
+        }
+      ]
     }
   ],
   "widgets": [

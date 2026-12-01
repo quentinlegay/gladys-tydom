@@ -16,10 +16,11 @@
 // -----------------------------------------------------------------------------
 
 import { GladysIntegration, logger } from '@gladysassistant/integration-sdk';
-import { missingConfig, normalizeConfig } from './src/config.js';
+import { missingConfig, normalizeConfig, tydomTransport } from './src/config.js';
 import { CONTAINER_NAME, applyContainer } from './src/container.js';
 import { TydomBridge } from './src/tydom/bridge.js';
 import { TydomWatchdog } from './src/tydom/watchdog.js';
+import { registerScenes } from './src/scenes.js';
 import { registerWidgets } from './src/widgets.js';
 
 const gladys = new GladysIntegration();
@@ -40,13 +41,16 @@ gladys.onScanRequest(async () => {
   // Ask tydom2mqtt for a fresh export too: new devices show up a few seconds
   // later through the 'devices' event below.
   await bridge.requestResync().catch((err) => logger.warn(`Resync not sent: ${err.message}`));
-  await gladys.publishDiscoveredDevices(bridge.buildDevices());
+  const devices = bridge.buildDevices();
+  await gladys.publishDiscoveredDevices(devices);
+  await publishTransports(devices).catch((err) => logger.warn(`Transports: ${err.message}`));
 });
 
 bridge.on('devices', (devices) => {
   logger.info(`${devices.length} Tydom device(s) announced by tydom2mqtt`);
   gladys
     .publishDiscoveredDevices(devices)
+    .then(() => publishTransports(devices))
     .catch((err) => logger.error('publishDiscoveredDevices failed', err));
 });
 
@@ -77,6 +81,18 @@ gladys.onAction('resync', async () => {
 
 // --- Dashboard widgets (manifest `widgets`) ----------------------------------
 const widgets = registerWidgets(gladys, bridge);
+
+// --- Scene triggers and actions (manifest `scene_triggers`, `scene_actions`) -
+const scenes = registerScenes(gladys, bridge);
+
+// --- Transport badge: local network or Delta Dore cloud ----------------------
+// GLADYS_PREFER_LOCAL picks the local address when one is configured (see
+// tydomHost); the badge shows the channel really in use.
+async function publishTransports(devices) {
+  if (!devices.length) return;
+  const transport = tydomTransport(config);
+  await gladys.publishTransports(devices.map((d) => ({ external_id: d.external_id, transport })));
+}
 
 // --- Connection status, shown in the Configuration screen --------------------
 bridge.on('connected', () => {
@@ -116,6 +132,7 @@ async function applyConfig() {
     return;
   }
   bridge.start(config);
+  publishTransports(bridge.buildDevices()).catch(() => {});
   // tydom2mqtt run outside Gladys is not ours to restart.
   if (config.manage_container) watchdog.start();
   else watchdog.stop();
@@ -156,6 +173,7 @@ gladys.on('connected', async () => {
 gladys.handleShutdown((signal) => {
   logger.info(`Received ${signal} -> graceful shutdown`);
   widgets.stop();
+  scenes.stop();
   watchdog.stop();
   bridge.stop();
 });

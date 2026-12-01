@@ -65,6 +65,34 @@ las lamas.
   configuración Tydom y vuelva a publicar todos los dispositivos. Úsala después
   de añadir un dispositivo a tu instalación Tydom.
 
+## Escenas y paneles
+
+En el editor de escenas, la integración Tydom añade:
+
+**Disparadores** (lo que inicia una escena)
+
+- **Pila Tydom baja** — un dispositivo indica una pila baja (fallo de pila o
+  nivel del 15 % o menos). Filtro: un dispositivo (todos si vacío). Variables:
+  `device_name`, `level`. Se emite una vez cuando la pila pasa a baja.
+- **Conexión Tydom perdida** — el broker MQTT de tydom2mqtt no está accesible.
+  Variable: `reason`. Una vez por corte.
+- **Conexión Tydom restablecida** — el broker vuelve a estar accesible.
+
+**Acciones** (lo que una escena puede hacer)
+
+- **Resincronizar los dispositivos Tydom** — igual que el botón de la sección
+  Acciones. Salida: `devices`, el número de dispositivos conocidos.
+- **Enviar una orden a una persiana Tydom** — campos: la persiana, la orden
+  (abrir, parar, cerrar, posición exacta) y la posición (0-100) para una
+  posición exacta. Salida: `order`.
+
+**Panel**: los tres widgets se describen en la sección siguiente.
+
+**Local o nube**: con una IP local indicada, la opción **Preferir la conexión
+local** de Gladys la elige en lugar de la dirección del campo IP de la Tydom
+(por ejemplo la nube mediation.tydom.com). La insignia de los dispositivos
+muestra el canal usado.
+
 ## Widgets del panel
 
 En **Panel → Editar → Añadir un widget**,

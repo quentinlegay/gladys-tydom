@@ -47,3 +47,18 @@ test('missingConfig explains what is missing', () => {
   // tydom2mqtt run by the user: only the broker matters.
   assert.equal(missingConfig(normalizeConfig({ mqtt_host: 'h', manage_container: false })), null);
 });
+
+test('GLADYS_PREFER_LOCAL picks the local address when one is configured', async () => {
+  const { tydomHost, tydomTransport } = await import('../src/config.js');
+  const cloud = normalizeConfig({ tydom_local_ip: '192.168.1.20' });
+  assert.equal(cloud.prefer_local, true);
+  assert.equal(tydomHost(cloud), '192.168.1.20');
+  assert.equal(tydomTransport(cloud), 'local');
+  const preferCloud = normalizeConfig({
+    tydom_local_ip: '192.168.1.20',
+    GLADYS_PREFER_LOCAL: false,
+  });
+  assert.equal(tydomHost(preferCloud), 'mediation.tydom.com');
+  assert.equal(tydomTransport(preferCloud), 'cloud');
+  assert.equal(tydomHost(normalizeConfig()), 'mediation.tydom.com');
+});

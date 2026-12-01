@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createLogger } from '@gladysassistant/integration-sdk';
+import { tydomHost } from './config.js';
 
 export const CONTAINER_NAME = 'tydom2mqtt';
 
@@ -35,7 +36,7 @@ export function buildContainerEnv(config) {
   const env = {
     TYDOM_MAC: config.tydom_mac,
     TYDOM_PASSWORD: config.tydom_password,
-    TYDOM_IP: config.tydom_ip,
+    TYDOM_IP: tydomHost(config),
     TYDOM_POLLING_INTERVAL: String(config.tydom_polling_interval),
     DELTADORE_LOGIN: config.deltadore_login,
     DELTADORE_PASSWORD: config.deltadore_password,
@@ -102,7 +103,7 @@ export async function applyContainer(gladys, config) {
     logger.info('Stopping tydom2mqtt to apply the new configuration');
     await gladys.stopContainer(CONTAINER_NAME);
   }
-  logger.info(`Starting tydom2mqtt (Tydom ${config.tydom_ip}, MQTT ${config.mqtt_host})`);
+  logger.info(`Starting tydom2mqtt (Tydom ${tydomHost(config)}, MQTT ${config.mqtt_host})`);
   await gladys.startContainer(CONTAINER_NAME, { env });
   await writeFingerprint(fingerprint);
 }
