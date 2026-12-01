@@ -8,8 +8,8 @@
     "de": "Steuern Sie Ihre Delta Dore Tydom-Geräte (Rollläden, Lichter, Tore, Thermostate) über tydom2mqtt.",
     "es": "Controla tus equipos Delta Dore Tydom (persianas, luces, portones, termostatos) con tydom2mqtt."
   },
-  "version": "2.2.2",
-  "docker_image": "ghcr.io/quentinlegay/gladys-tydom:2.2.2",
+  "version": "2.3.0",
+  "docker_image": "ghcr.io/quentinlegay/gladys-tydom:2.3.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/quentinlegay/gladys-tydom/main/cover.png",
   "categories": [
@@ -319,12 +319,22 @@
         {
           "key": "device_name",
           "type": "string",
-          "label": { "en": "Device name", "fr": "Nom de l'appareil", "de": "Gerätename", "es": "Nombre del dispositivo" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
         },
         {
           "key": "level",
           "type": "number",
-          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)", "de": "Batteriestand (%)", "es": "Nivel de pila (%)" }
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de pile (%)",
+            "de": "Batteriestand (%)",
+            "es": "Nivel de pila (%)"
+          }
         }
       ]
     },
@@ -346,7 +356,12 @@
         {
           "key": "reason",
           "type": "string",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     },
@@ -386,7 +401,12 @@
         {
           "key": "devices",
           "type": "number",
-          "label": { "en": "Known devices", "fr": "Appareils connus", "de": "Bekannte Geräte", "es": "Dispositivos conocidos" }
+          "label": {
+            "en": "Known devices",
+            "fr": "Appareils connus",
+            "de": "Bekannte Geräte",
+            "es": "Dispositivos conocidos"
+          }
         }
       ]
     },
@@ -410,18 +430,60 @@
           "key": "shutter",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Shutter", "fr": "Volet", "de": "Rollladen", "es": "Persiana" },
+          "label": {
+            "en": "Shutter",
+            "fr": "Volet",
+            "de": "Rollladen",
+            "es": "Persiana"
+          },
           "required": true
         },
         {
           "key": "order",
           "type": "select",
-          "label": { "en": "Order", "fr": "Ordre", "de": "Befehl", "es": "Orden" },
+          "label": {
+            "en": "Order",
+            "fr": "Ordre",
+            "de": "Befehl",
+            "es": "Orden"
+          },
           "options": [
-            { "value": "open", "label": { "en": "Open", "fr": "Ouvrir", "de": "Öffnen", "es": "Abrir" } },
-            { "value": "stop", "label": { "en": "Stop", "fr": "Stop", "de": "Stopp", "es": "Parar" } },
-            { "value": "close", "label": { "en": "Close", "fr": "Fermer", "de": "Schließen", "es": "Cerrar" } },
-            { "value": "position", "label": { "en": "Exact position", "fr": "Position précise", "de": "Genaue Position", "es": "Posición exacta" } }
+            {
+              "value": "open",
+              "label": {
+                "en": "Open",
+                "fr": "Ouvrir",
+                "de": "Öffnen",
+                "es": "Abrir"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Stop",
+                "de": "Stopp",
+                "es": "Parar"
+              }
+            },
+            {
+              "value": "close",
+              "label": {
+                "en": "Close",
+                "fr": "Fermer",
+                "de": "Schließen",
+                "es": "Cerrar"
+              }
+            },
+            {
+              "value": "position",
+              "label": {
+                "en": "Exact position",
+                "fr": "Position précise",
+                "de": "Genaue Position",
+                "es": "Posición exacta"
+              }
+            }
           ],
           "required": true,
           "default": "open"
@@ -444,7 +506,12 @@
         {
           "key": "order",
           "type": "string",
-          "label": { "en": "Order sent", "fr": "Ordre envoyé", "de": "Gesendeter Befehl", "es": "Orden enviada" }
+          "label": {
+            "en": "Order sent",
+            "fr": "Ordre envoyé",
+            "de": "Gesendeter Befehl",
+            "es": "Orden enviada"
+          }
         }
       ]
     }
